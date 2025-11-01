@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Price Tracker</title>
+  <style>
+    body {font-family: Arial, sans-serif; background: #f5f7fa; display:flex; justify-content:center; align-items:center; height:100vh;}
+    .card {background:white; padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); width:320px; text-align:center;}
+    input {padding:10px; width:80%; border:1px solid #ccc; border-radius:6px; margin-bottom:10px;}
+    button {padding:10px 20px; border:none; background:#007BFF; color:white; border-radius:6px; cursor:pointer;}
+    button:hover {background:#0056b3;}
+    .result {margin-top:20px;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>📈 Stock Price Tracker</h2>
+    <input type="text" id="symbol" placeholder="Enter symbol (e.g. AAPL)" />
+    <button onclick="getPrice()">Get Price</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function getPrice() {
+      const symbol = document.getElementById('symbol').value.trim();
+      if (!symbol) { alert('Enter a stock symbol'); return; }
+      document.getElementById('result').innerHTML = 'Fetching...';
+      try {
+        const res = await fetch(`/api/price?symbol=${symbol}`);
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('result').innerHTML = `<h3>${data.symbol}</h3><p><b>Price:</b> $${data.price}</p><p><b>Last Updated:</b> ${data.lastUpdated}</p>`;
+        } else {
+          document.getElementById('result').innerHTML = '<p style="color:red;">' + data + '</p>';
+        }
+      } catch (err) {
+        document.getElementById('result').innerHTML = '<p style="color:red;">Error fetching data</p>';
+      }
+    }
+  </script>
+</body>
+</html>
